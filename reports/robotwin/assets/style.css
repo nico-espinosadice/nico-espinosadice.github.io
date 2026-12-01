@@ -291,3 +291,9 @@ details.finding > .prose > p:first-child { margin-top: 0.4rem; }
   .codehilite .mi, .codehilite .mf, .codehilite .mh { color: #9ccbff; }
   .doc-body figure.fig img { background: #fff; padding: 4px; }
 }
+
+/* Observations and analysis (2026-11-28): the generated list of answers above the question toggles. */
+.takeaways { margin: 0.3rem 0 0.9rem; padding: 0.55rem 0.9rem; border-left: 3px solid var(--line, #e3e5e8); background: var(--card); border-radius: 0 8px 8px 0; }
+.takeaways ul { margin: 0.2rem 0 0; padding-left: 1.1rem; }
+.takeaways li { margin: 0.3rem 0; max-width: 110ch; }
+.takeaways li a { font-weight: 600; }
