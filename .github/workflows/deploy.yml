@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - master
-  # Dispatched by robotwin-workspace reports/_build/publish.sh after it force-pushes the encrypted
+  # Dispatched by a workspace publisher (robotwin-workspace, yam-real-workspace: reports/_build/publish.sh) after it force-pushes the encrypted
   # campaign reports to a reports-* branch (a push there cannot trigger this file).
   workflow_dispatch:
 
@@ -22,7 +22,7 @@ jobs:
       # as is). A missing branch is tolerated.
       - name: Add the campaign reports
         run: |
-          for name in robotwin vla; do
+          for name in robotwin vla yam-real; do
             rm -rf "static/reports/$name"
             if git clone --quiet --depth 1 --branch "reports-$name" "https://github.com/${GITHUB_REPOSITORY}.git" "static/reports/$name"; then
               rm -rf "static/reports/$name/.git"
