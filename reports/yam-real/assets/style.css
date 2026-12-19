@@ -250,6 +250,16 @@ details.sub.nico .prose p:has(> img:only-child) { max-width: none; }
 details.finding { margin: 0.6rem 0; background: var(--card); }
 details.finding > summary h4 { margin: 0; display: inline; text-transform: none; letter-spacing: 0; color: var(--fg); font-size: 0.98rem; font-weight: 600; }
 details.finding > .prose > p:first-child { margin-top: 0.4rem; }
+/* `@toggle <title>` ... `@endtoggle` (2026-12-19): a closed toggle around a part of a page. Its body is as wide as the page (a
+   table or a figure uses it); its text keeps the reading width. */
+details.toggle > .togglebody { max-width: none; }
+details.toggle > .togglebody > p, details.toggle > .togglebody > ul, details.toggle > .togglebody > ol { max-width: 90ch; }
+details.toggle > .togglebody > .scroll { margin-top: 0.3rem; }
+/* A table of text (`"wrap": true` in its spec): the cells wrap; a column marked `nowrap` keeps one line; long code breaks anywhere. */
+table.data.wrap th, table.data.wrap td { white-space: normal; }
+table.data.wrap td.nw { white-space: nowrap; }
+table.data.wrap td code { overflow-wrap: anywhere; }
+table.data.wrap td.nw code { overflow-wrap: normal; }
 
 /* Standalone documents (explainers), 2026-10-28. */
 .doc .titleblock h1 { font-size: 1.7rem; max-width: 40ch; line-height: 1.25; }

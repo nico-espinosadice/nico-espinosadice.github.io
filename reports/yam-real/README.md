@@ -1,2 +1,2 @@
-Encrypted build of the YAM real-world campaign reports (yam-real-workspace bb32f8f5d7f9dd4a66452c386c266248a0592db2). Published at https://nico-espinosadice.github.io/reports/yam-real/
+Encrypted build of the YAM real-world campaign reports (yam-real-workspace 75e0fc3fa5b7c07683cef48e0fb2136fc4f87ec8). Published at https://nico-espinosadice.github.io/reports/yam-real/
 by reports/_build/publish.sh; every HTML page is StatiCrypt ciphertext and every clip under vault/ is AES-GCM ciphertext. The clips and posters under <campaign>/media/ are plain files by decision of the owner (2026-12-19). Nothing here is meant to be edited.
