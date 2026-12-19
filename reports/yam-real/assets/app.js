@@ -79,26 +79,81 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") list.hidden = true; if (e.key === "/" && document.activeElement !== box && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); box.focus(); } });
 
   // Clip lightbox: click a frame to enlarge its video (same source, so no second decrypt). Esc or a click outside closes.
-  var frames = Array.prototype.slice.call(document.querySelectorAll(".vid .frame"));
-  if (frames.length) {
-    var lb = document.createElement("div"); lb.id = "lightbox"; lb.hidden = true;
+  // Delegated since 2026-12-19, so cards a widget adds after load (any `.vid .frame` with a <video>) enlarge too.
+  var lb = null, lv = null;
+  function hide() { lb.hidden = true; lv.pause(); lv.removeAttribute("src"); lv.load(); }
+  function lightbox() {
+    if (lb) return;
+    lb = document.createElement("div"); lb.id = "lightbox"; lb.hidden = true;
     lb.innerHTML = '<div class="bar"><b id="lb-name"></b><span id="lb-sub"></span><button type="button" id="lb-close">Close</button></div><div class="stage"><video controls autoplay loop muted playsinline></video></div>';
     document.body.appendChild(lb);
-    var lv = lb.querySelector("video");
-    function hide() { lb.hidden = true; lv.pause(); lv.removeAttribute("src"); lv.load(); }
-    frames.forEach(function (fr) {
-      fr.addEventListener("click", function (e) {
-        var v = fr.querySelector("video"); if (!v) return;
-        var src = v.currentSrc || v.getAttribute("src"); if (!src) return;
-        if (e.target === v && e.offsetY > v.clientHeight - 40) return;  // the native controls strip stays usable
-        e.preventDefault(); lv.src = src; lv.currentTime = v.currentTime || 0;
-        document.getElementById("lb-name").textContent = fr.getAttribute("data-name") || "";
-        document.getElementById("lb-sub").textContent = fr.getAttribute("data-sub") || "";
-        lb.hidden = false; lv.play().catch(function () {});
-      });
-    });
+    lv = lb.querySelector("video");
     document.getElementById("lb-close").addEventListener("click", hide);
     lb.addEventListener("click", function (e) { if (e.target === lb || e.target.classList.contains("stage")) hide(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lb.hidden) hide(); });
   }
+  document.addEventListener("click", function (e) {
+    var fr = e.target.closest ? e.target.closest(".vid .frame") : null; if (!fr) return;
+    var v = fr.querySelector("video"); if (!v) return;
+    var src = v.currentSrc || v.getAttribute("src"); if (!src) return;
+    if (e.target === v && e.offsetY > v.clientHeight - 40) return;  // the native controls strip stays usable
+    e.preventDefault(); lightbox(); lv.src = src; lv.currentTime = v.currentTime || 0;
+    document.getElementById("lb-name").textContent = fr.getAttribute("data-name") || "";
+    document.getElementById("lb-sub").textContent = fr.getAttribute("data-sub") || "";
+    lb.hidden = false; lv.play().catch(function () {});
+  });
+})();
+
+/* Plain video grids (`@videos`, 2026-12-19). The HTML works alone: every <video> has its file, its poster, native controls
+   and preload="none", so nothing but the posters is fetched at load. This script adds three things: a card plays (muted,
+   looping) while it is in view and pauses when it leaves; the filter buttons all / success / failure hide the other cards;
+   the camera switch swaps every card that has a second file (data-wrist) to it and back (data-main). */
+(function () {
+  "use strict";
+  var sets = Array.prototype.slice.call(document.querySelectorAll("[data-vset]"));
+  if (!sets.length) return;
+  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var io = null;
+  if ("IntersectionObserver" in window && !still) {
+    io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var v = en.target;
+        if (en.isIntersecting) v.play().catch(function () {});
+        else if (!v.paused) v.pause();
+      });
+    }, { threshold: 0.25 });
+  }
+  function press(btn, attr) {
+    Array.prototype.forEach.call(btn.parentElement.querySelectorAll("[" + attr + "]"), function (b) {
+      var on = b === btn; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  sets.forEach(function (set) {
+    var cards = Array.prototype.slice.call(set.querySelectorAll(".vcard"));
+    var vids = Array.prototype.slice.call(set.querySelectorAll(".vcard video"));
+    if (io) vids.forEach(function (v) { io.observe(v); });
+    var bar = set.querySelector(".vbar"); if (bar) bar.hidden = false;
+    Array.prototype.forEach.call(set.querySelectorAll("[data-vfilter]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var want = btn.getAttribute("data-vfilter");
+        cards.forEach(function (c) { c.hidden = want !== "all" && c.getAttribute("data-outcome") !== want; });
+        Array.prototype.forEach.call(set.querySelectorAll(".vsec"), function (sec) { sec.hidden = !sec.querySelector(".vcard:not([hidden])"); });
+        press(btn, "data-vfilter");
+      });
+    });
+    Array.prototype.forEach.call(set.querySelectorAll("[data-vcam]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var wrist = btn.getAttribute("data-vcam") === "wrist";
+        vids.forEach(function (v) {
+          var want = (wrist && v.getAttribute("data-wrist")) || v.getAttribute("data-main");
+          if (!want || v.getAttribute("src") === want) return;
+          var playing = !v.paused;
+          v.setAttribute("src", want);            // preload="none": the new file is fetched only if the card plays
+          if (playing) v.play().catch(function () {});
+        });
+        set.setAttribute("data-camera", wrist ? "wrist" : "main");
+        press(btn, "data-vcam");
+      });
+    });
+  });
 })();

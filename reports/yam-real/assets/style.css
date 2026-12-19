@@ -3,6 +3,9 @@
   --accent: #2458c5; --accent-weak: #e8eefb; --code-bg: #f1f2f4;
   --st-planned: #5b6370; --st-blocked: #b25a00; --st-running: #1b6ec2; --st-queued: #4c93d9; --st-done: #1d7a46;
   --st-failed: #b42318; --st-superseded: #7a7f87; --st-deferred: #6b5ca5; --st-na: #9aa0a6;
+  /* Outcome of a rollout: the status pair of figstyle.py (STATUS_SUCCESS, STATUS_FAILURE); the same in both themes,
+     because it sits on video frames and beside figures drawn on white. */
+  --outcome-success: #1d7a46; --outcome-failure: #D55E00;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
 }
@@ -201,7 +204,7 @@ table.data tfoot td { font-weight: 600; border-top: 2px solid var(--line); }
 .hb.prog.full .track span { background: var(--st-done); }
 .sf { display: flex; align-items: center; gap: 0.5rem; min-width: 8rem; }
 .sf .track { flex: 1; height: 9px; display: flex; border-radius: 2px; overflow: hidden; background: var(--line); }
-.sf .s { background: var(--st-done); } .sf .f { background: #D55E00; } /* success / failure: the status pair of figstyle.py */
+.sf .s { background: var(--st-done); } .sf .f { background: var(--outcome-failure); } /* success / failure: the status pair of figstyle.py */
 .sf em { flex: none; text-align: right; font-style: normal; font-size: 0.82rem; color: var(--muted); }
 .prose img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
 .prose figure { margin: 0.8em 0; } .prose figcaption { font-size: 0.85rem; color: var(--muted); }
@@ -230,8 +233,10 @@ table.data tfoot td { font-weight: 600; border-top: 2px solid var(--line); }
 .vault-prompt em { color: var(--muted); font-style: normal; font-size: 0.85rem; min-height: 1em; }
 #lightbox { position: fixed; inset: 0; z-index: 40; background: rgba(10, 12, 14, 0.92); display: grid; grid-template-rows: auto 1fr; padding: 1rem; gap: 0.6rem; }
 #lightbox[hidden] { display: none; }
-#lightbox .bar { display: flex; gap: 0.8rem; align-items: center; color: #e6e7ea; font-size: 0.92rem; }
-#lightbox .bar span { color: #9aa0a8; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* (2026-12-19: height, background and margin reset, because the progress-bar rule `.bar` above also matched this bar and
+   clipped the title line to 6px.) */
+#lightbox .bar { display: flex; gap: 0.8rem; align-items: center; color: #e6e7ea; font-size: 0.92rem; height: auto; background: none; overflow: visible; margin: 0; border-radius: 0; }
+#lightbox .bar span { color: #9aa0a8; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline; height: auto; background: none; }
 #lightbox button { font: inherit; font-size: 0.85rem; color: #e6e7ea; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; padding: 0.3rem 0.7rem; cursor: pointer; }
 #lightbox .stage { min-height: 0; display: grid; place-items: center; }
 #lightbox video { max-width: 100%; max-height: 100%; width: auto; height: auto; border-radius: 6px; background: #000; }
@@ -297,3 +302,63 @@ details.finding > .prose > p:first-child { margin-top: 0.4rem; }
 .takeaways ul { margin: 0.2rem 0 0; padding-left: 1.1rem; }
 .takeaways li { margin: 0.3rem 0; max-width: 110ch; }
 .takeaways li a { font-weight: 600; }
+
+/* Plain video grids (`@videos`, 2026-12-19): cards reuse .gallery / .vid / .frame and the lightbox of the clips above. */
+.vset { margin: 0.8rem 0 1.1rem; }
+.vset .vbar { flex-wrap: wrap; gap: 0.9rem; margin: 0.2rem 0 0.6rem; }
+.vset .vbar[hidden], .vset .vcard[hidden], .vset .vsec[hidden] { display: none; }
+.vset .seg { display: inline-flex; }
+.vset .seg button { border-radius: 0; margin-left: -1px; }
+.vset .seg button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+.vset .seg button:last-child { border-radius: 0 6px 6px 0; }
+.vset .seg button.on { border-color: var(--accent); background: var(--accent-weak); color: var(--accent); position: relative; z-index: 1; }
+.vset h4.vgroup { margin: 1rem 0 0.2rem; text-transform: none; letter-spacing: 0; color: var(--fg); font-size: 0.95rem; }
+.vset .vsec:first-of-type h4.vgroup { margin-top: 0.3rem; }
+.vset .vgrid { margin: 0.4rem 0 0.6rem; }
+.vgrid.vcols { grid-template-columns: repeat(var(--vcols), minmax(0, 1fr)); }
+@media (max-width: 700px) { .vgrid.vcols { grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); } }
+/* The outcome badge: a solid pill in the outcome colour on the frame, the word always spelled out. The failure pill is
+   the failure colour darkened a little so that white text keeps its contrast. */
+.vbadge { position: absolute; left: 6px; top: 6px; z-index: 1; pointer-events: none; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.03em;
+  text-transform: uppercase; line-height: 1.5; padding: 0.1em 0.6em; border-radius: 999px; color: #fff; background: rgba(0,0,0,0.6); box-shadow: 0 0 0 1px rgba(255,255,255,0.55); }
+.vb-success { background: var(--outcome-success); }
+.vb-failure { background: color-mix(in srgb, var(--outcome-failure) 85%, #000); }
+.vcard[data-outcome="success"] { border-top: 3px solid var(--outcome-success); }
+.vcard[data-outcome="failure"] { border-top: 3px solid var(--outcome-failure); }
+.vset .vcap { max-width: 90ch; margin: 0.2rem 0 0; }
+
+/* Run pages and the `@runs` list (2026-12-19). */
+.chip.kind { color: var(--muted); } .chip.kind-training { color: var(--accent); }
+table.runlist td:first-child { min-width: 14rem; } table.runlist td:last-child { max-width: 70ch; }
+table.runlist tr.here { background: var(--accent-weak); }
+.runpage .backlink { margin: 0.3rem 0 0; font-size: 0.9rem; color: var(--muted); }
+.runhead { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 0.9rem; margin: 1.1rem 0 1.4rem; }
+.runhead .rh { border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--card); padding: 0.6rem 0.9rem 0.7rem; }
+.runhead .rh h2 { margin: 0 0 0.3rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.runhead .rh ul { margin: 0; padding-left: 1.1rem; } .runhead .rh li { margin: 0.25em 0; } .runhead .rh p { margin: 0; }
+.runbody { max-width: none; }
+.runbody > p, .runbody > ul, .runbody > ol, .runbody > h3, .runbody > h4, .runbody > .example, .runbody > blockquote { max-width: 90ch; }
+.runbody > p:has(> img:only-child) { max-width: none; }
+.runbody > h2 { font-size: 1.2rem; margin: 1.8em 0 0.5em; padding-top: 0.6em; border-top: 1px solid var(--line); }
+.runnav { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem; margin: 2rem 0 0; padding-top: 0.8rem; border-top: 1px solid var(--line); font-size: 0.9rem; }
+.runnav span:last-child { text-align: right; }
+
+/* Campaign page, 2026-12-19: summary, status and section list at the top; a section's explanation shown open; the record
+   of the campaign at the end. */
+.overview .summary { font-size: 1.02rem; margin: 0.8rem 0 0.4rem; }
+.standbox h2, .secnav h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 1.2rem 0 0.4rem; }
+.secnav ol { list-style: none; counter-reset: sec; display: flex; flex-wrap: wrap; gap: 0.4rem 0.5rem; margin: 0; padding: 0; }
+.secnav li { counter-increment: sec; }
+.secnav li a { display: inline-block; border: 1px solid var(--line); border-radius: 999px; background: var(--card); padding: 0.2rem 0.8rem; font-size: 0.92rem; }
+.secnav li a::before { content: counter(sec) " "; color: var(--muted); font-variant-numeric: tabular-nums; }
+.secnav li.rec { counter-increment: none; } .secnav li.rec a { color: var(--muted); } .secnav li.rec a::before { content: none; }
+.secnav li a:hover { border-color: var(--accent); text-decoration: none; }
+.secnav .toolbar { margin-top: 0.7rem; }
+.sec-explain { margin: 0.9rem 0 1rem; }
+.sec-explain > h3.partlabel { display: block; margin: 0 0 0.2rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+.sec-explain .prose { max-width: none; }
+.sec-explain .prose p, .sec-explain .prose ul, .sec-explain .prose ol, .sec-explain .prose h3, .sec-explain .prose h4, .sec-explain .prose .example, .sec-explain .prose blockquote { max-width: 90ch; }
+.sec-explain .prose p:has(> img:only-child) { max-width: none; }
+.sec-explain .prose > :first-child { margin-top: 0.3rem; }
+details.stage.record > *:not(summary) { margin-left: 0.2rem; }
+details.stage.record > summary.stagehead h2 { font-size: 1.15rem; }
